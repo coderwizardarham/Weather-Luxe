@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <style>
+    :root {
+      --background-color: #101114;
+      --primary-color: #1C1D20;
+      --secondary-color: #4A4D57;
+      --accent-color: #00FFC4;
+      --text-color: #F9F9F9;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16pt;
+      color: var(--text-color);
+    }
+    body {
+      min-height: 100vh;
+      padding: 10px;
+      background-color: var(--background-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .h1 {
+      margin-top: 100px;
+      margin-bottom: 20px;
+      font-size: 3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--accent-color);
+    }
+    .wrapper {
+      width: 700px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #todo-input {
+      box-sizing: border-box;
+      padding: 12px 20px;
+      width: 100%;
+      background: none;
+      border: 2px solid var(--secondary-color);
+      border-radius: 1000px;
+      font: inherit;
+      color: var(--text-color);
+      caret-color: var(--accent-color);
+    }
+    form {
+      position: relative;
+    }
+    #add-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background-color: var(--accent-color);
+      height: 100%;
+      padding: 0 30px;
+      border: none;
+      border-radius: 1000px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--background-color);
+      cursor: pointer;
+    }
+    .todo {
+      margin-bottom: 10px;
+      padding: 0 16px;
+      background-color: var(--primary-color);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+    }
+    .todo .todo-text {
+      padding: 15px;
+      padding-right: 0;
+      flex-grow: 1;
+      transition: 200ms ease;
+    }
+    .delete-btn {
+      padding: 3px;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .delete-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--secondary-color);
+      transition: fill 200ms ease;
+    }
+    .delete-btn:hover svg {
+      fill: red;
+    }
+    .custom-checkbox {
+      border: 2px solid var(--accent-color);
+      border-radius: 50%;
+      min-height: 20px;
+      min-width: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      transition: 200ms ease;
+      cursor: pointer;
+    }
+    input[type="checkbox"]:checked ~ .custom-checkbox {
+      background-color: var(--accent-color);
+    }
+    input[type="checkbox"]:checked ~ .custom-checkbox img {
+      filter: brightness(0) saturate(100%) invert(12%) sepia(10%) saturate(371%) hue-rotate(182deg) brightness(91%) contrast(92%);
+    }
+    input[type="checkbox"]:checked ~ .todo-text {
+      text-decoration: line-through;
+      color: var(--secondary-color);
+    }
+    input[type="checkbox"] {
+      display: none;
+    }
+    @media(max-width: 500px) {
+      html {
+        font-size: 12pt;
+      }
+      #add-btn {
+        position: unset;
+        width: 100%;
+        margin-top: 10px;
+        padding: 15px;
+        height: auto;
+      }
+      h1 {
+        margin-top: 50px;
+        font-size: 15vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="h1">To do App</h1>
+  <div class="wrapper">
+    <form>
+      <input id="todo-input" type="text" placeholder="Add anything you want" autocomplete="off">
+      <button id="add-btn" type="submit">ADD</button>
+    </form>
+    <ul id="todo-list"></ul>
+  </div>
+
+  <script>
+    const todoForm = document.querySelector('form');
+    const todoInput = document.getElementById('todo-input');
+    const todoListUL = document.getElementById('todo-list');
+
+    let allTodos = getTodos();
+    updateTodolist();
+
+    todoForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      addTodo();
+    });
+
+    function addTodo() {
+      const todoText = todoInput.value.trim();
+      if (todoText.length > 0) {
+        const todoObject = {
+          text: todoText,
+          completed: false
+        };
+        allTodos.push(todoObject);
+        updateTodolist();
+        saveTodos();
+        todoInput.value = '';
+      }
+    }
+
+    function updateTodolist() {
+      todoListUL.innerHTML = '';
+      allTodos.forEach((todo, todoIndex) => {
+        const todoItem = createTodoItem(todo, todoIndex);
+        todoListUL.append(todoItem);
+      });
+    }
+
+    function createTodoItem(todo, todoIndex) {
+      const todoId = 'todo-' + todoIndex;
+      const todoLI = document.createElement('li');
+      todoLI.className = "todo";
+      todoLI.innerHTML = `
+        <input type="checkbox" id="${todoId}">
+        <label class="custom-checkbox" for="${todoId}">
+          <img src="Icons/check_26dp_1F1F1F_FILL0_wght400_GRAD0_opsz24.svg">
+        </label>
+        <label for="${todoId}" class="todo-text">
+          ${todo.text}
+        </label>
+        <button class="delete-btn" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24">
+            <path d="M3 6h18v2H3zm2 3h14l-1.5 12.5H6.5zM9 4V2h6v2z"/>
+          </svg>
+        </button>
+      `;
+
+      // delete button
+      const deleteButton = todoLI.querySelector('.delete-btn');
+      deleteButton.addEventListener("click", () => {
+        deleteTodoItem(todoIndex);
+      });
+
+      // checkbox
+      const checkbox = todoLI.querySelector('input[type="checkbox"]');
+      checkbox.addEventListener('change', () => {
+        allTodos[todoIndex].completed = checkbox.checked;
+        saveTodos();
+      });
+      checkbox.checked = todo.completed;
+
+      return todoLI;
+    }
+
+    function deleteTodoItem(todoIndex) {
+      allTodos = allTodos.filter((_, i) => i !== todoIndex);
+      saveTodos();
+      updateTodolist();
+    }
+
+    function saveTodos() {
+      const todosJson = JSON.stringify(allTodos);
+      localStorage.setItem('todos', todosJson);
+    }
+
+    function getTodos() {
+      const todos = localStorage.getItem('todos') || '[]';
+      return JSON.parse(todos);
+    }
+  </script>
+</body>
+</html>
